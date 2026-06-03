@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KartTrack" />
+  <title>KartTrack</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== SPLASH SCREEN ===== -->
+<div id="splashScreen" class="screen active">
+  <div class="splash-bg-art"></div>
+  <div class="splash-content">
+    <div class="splash-image-wrap">
+      <img src="https://www.genspark.ai/api/files/s/T6hSoKOy" alt="KartTrack Art" class="splash-art-img" />
+      <div class="splash-overlay"></div>
+    </div>
+    <div class="splash-login-box">
+      <div class="logo-title">
+        <span class="logo-icon">⚡</span>
+        <h1>KartTrack</h1>
+      </div>
+      <p class="splash-subtitle">Maliyyə İdarəetmə Sistemi</p>
+      <div class="form-group">
+        <label>İstifadəçi Adı</label>
+        <input type="text" id="splashUsername" placeholder="ad daxil et" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label>Şifrə</label>
+        <input type="password" id="splashPassword" placeholder="şifrə daxil et" autocomplete="off" />
+      </div>
+      <div id="splashError" class="error-msg hidden">Yanlış ad və ya şifrə!</div>
+      <button class="btn-primary full-width" onclick="splashLogin()">GİRİŞ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div id="homeScreen" class="screen">
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <span class="logo-icon">⚡</span>
+      <span class="app-name">KartTrack</span>
+    </div>
+    <div class="top-bar-right">
+      <div class="total-balance-mini">
+        <span class="lbl">Ümumi:</span>
+        <span id="totalBalanceTop" class="val">0.00 ₼</span>
+      </div>
+      <button class="btn-admin-icon" onclick="goAdmin()">👤 Admin</button>
+    </div>
+  </header>
+
+  <div class="home-content">
+    <div class="section-title-bar">
+      <h2>Kartlarım</h2>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid">
+      <!-- Cards rendered by JS -->
+    </div>
+
+    <div class="section-title-bar mt-2">
+      <h2>Digər Hesablar</h2>
+    </div>
+    <div class="other-accounts" id="otherAccountsGrid">
+      <!-- Other accounts rendered by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ===== CARD DETAIL SCREEN ===== -->
+<div id="cardDetailScreen" class="screen">
+  <header class="top-bar">
+    <button class="btn-back" onclick="goHome()">← Geri</button>
+    <h2 id="cardDetailTitle">Kart</h2>
+    <div></div>
+  </header>
+
+  <div class="card-detail-content">
+    <!-- Card Visual -->
+    <div class="card-visual-wrap">
+      <div class="card-visual" id="cardVisual">
+        <div class="card-chip">▬</div>
+        <div class="card-number" id="dvCardNumber">**** **** **** ****</div>
+        <div class="card-bottom-row">
+          <div>
+            <div class="card-label">BALANs</div>
+            <div class="card-balance-show" id="dvCardBalance">0.00 ₼</div>
+          </div>
+          <div class="card-name-wrap">
+            <div class="card-label">KART ADI</div>
+            <div id="dvCardName">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Set Balance -->
+    <div class="panel">
+      <h3 class="panel-title">💳 Balans Təyin Et</h3>
+      <div class="row-flex">
+        <input type="number" id="setBalanceInput" placeholder="Balans (₼)" class="inp flex1" />
+        <button class="btn-accent" onclick="setBalance()">Təyin Et</button>
+      </div>
+    </div>
+
+    <!-- Add Money -->
+    <div class="panel">
+      <h3 class="panel-title">💚 Pul Giriş (Gələn)</h3>
+      <div class="row-flex">
+        <input type="number" id="addMoneyAmount" placeholder="Məbləğ (₼)" class="inp flex1" />
+        <input type="text" id="addMoneyReason" placeholder="Səbəb" class="inp flex1" />
+      </div>
+      <button class="btn-success full-width mt-1" onclick="addMoney()">+ Giriş Əlavə Et</button>
+    </div>
+
+    <!-- Spend Money -->
+    <div class="panel">
+      <h3 class="panel-title">🔴 Xərc (Çıxan)</h3>
+      <div class="row-flex">
+        <input type="number" id="spendAmount" placeholder="Məbləğ (₼)" class="inp flex1" />
+        <input type="text" id="spendReason" placeholder="Səbəb" class="inp flex1" />
+      </div>
+      <button class="btn-danger full-width mt-1" onclick="spendMoney()">− Xərc Əlavə Et</button>
+    </div>
+
+    <!-- Day section -->
+    <div class="panel">
+      <h3 class="panel-title">📅 Bu Günün Əməliyyatları</h3>
+      <div id="todayTransactions" class="transactions-list"></div>
+      <button class="btn-outline full-width mt-1" onclick="endDay()">✅ Günü Bitir</button>
+    </div>
+
+    <!-- History -->
+    <div class="panel">
+      <h3 class="panel-title">📋 Tarixçə</h3>
+      <div id="historyList" class="transactions-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN SCREEN ===== -->
+<div id="adminLoginScreen" class="screen">
+  <header class="top-bar">
+    <button class="btn-back" onclick="goHome()">← Geri</button>
+    <h2>Admin Giriş</h2>
+    <div></div>
+  </header>
+  <div class="center-form">
+    <div class="panel login-panel">
+      <h3 class="panel-title">🔐 Admin Paneli</h3>
+      <div class="form-group">
+        <label>Ad</label>
+        <input type="text" id="adminUsername" placeholder="admin" />
+      </div>
+      <div class="form-group">
+        <label>Şifrə</label>
+        <input type="password" id="adminPassword" placeholder="****" />
+      </div>
+      <div id="adminError" class="error-msg hidden">Yanlış məlumat!</div>
+      <button class="btn-primary full-width" onclick="adminLogin()">Daxil Ol</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN PANEL SCREEN ===== -->
+<div id="adminPanelScreen" class="screen">
+  <header class="top-bar">
+    <button class="btn-back" onclick="goHome()">← Çıxış</button>
+    <h2>Admin Panel</h2>
+    <div></div>
+  </header>
+  <div class="admin-content">
+
+    <!-- Card Details -->
+    <div class="panel">
+      <h3 class="panel-title">💳 Kart Məlumatları</h3>
+      <div id="adminCardDetails" class="admin-cards-list"></div>
+    </div>
+
+    <!-- Cashback Section (first 7 cards only) -->
+    <div class="panel">
+      <h3 class="panel-title">🎁 Keşbek İdarəetməsi (İlk 7 Kart)</h3>
+      <div id="cashbackList"></div>
+    </div>
+
+    <!-- Other Accounts Admin -->
+    <div class="panel">
+      <h3 class="panel-title">🗂️ Digər Hesab Məlumatları</h3>
+      <div id="adminOtherDetails"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== INSTALL BANNER ===== -->
+<div id="installBanner" class="install-banner hidden">
+  <span>📲 Ana ekrana əlavə et</span>
+  <button onclick="installPWA()">Quraşdır</button>
+  <button onclick="dismissInstall()">✕</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
